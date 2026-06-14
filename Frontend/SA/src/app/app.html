@@ -1,0 +1,18 @@
+<div class="app-container">
+  <nav class="navbar">
+    <h1>Stock Analytics</h1>
+    <div class="nav-links">
+      <a routerLink="/stock-chart" routerLinkActive="active">View Charts</a>
+      <a routerLink="/stock-import" routerLinkActive="active">Import Data</a>
+    </div>
+  </nav>
+
+  <main>
+    <router-outlet></router-outlet>
+  </main>
+</div>
+
+<h2>Users</h2>
+@for (user of users; track user.id) {
+  <li>{{ user.name }} - {{ user.email }}</li>
+}

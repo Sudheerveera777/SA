@@ -1,0 +1,126 @@
+<div class="container">
+  <h2>Stock Chart</h2>
+
+  <div class="stock-selector">
+    <label for="stockSelect">Select Stock:</label>
+    <select
+      id="stockSelect"
+      [(ngModel)]="selectedSymbol"
+      (change)="onStockSelected()"
+    >
+      <option value="">-- Choose a stock --</option>
+      <option *ngFor="let symbol of stockList" [value]="symbol">
+        {{ symbol }}
+      </option>
+    </select>
+  </div>
+
+  <br /><br />
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading">Loading stock data...</div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="error"><strong>Error:</strong> {{ error }}</div>
+
+  <!-- Data Section -->
+  <div
+    *ngIf="chartData && displayedData && displayedData.length > 0"
+    class="data-section"
+  >
+    <h3>{{ selectedSymbol }} - {{ chartData.count }} Trading Days</h3>
+
+    <div class="stats">
+      <div class="stat-card">
+        <label>Highest Close</label>
+        <span class="stat-value">₹{{ highestClose | number: "1.2-2" }}</span>
+      </div>
+      <div class="stat-card">
+        <label>Lowest Close</label>
+        <span class="stat-value">₹{{ lowestClose | number: "1.2-2" }}</span>
+      </div>
+      <div class="stat-card">
+        <label>Average Close</label>
+        <span class="stat-value">₹{{ averageClose | number: "1.2-2" }}</span>
+      </div>
+      <div class="stat-card">
+        <label>Total Volume</label>
+        <span class="stat-value">{{ totalVolume | number }}</span>
+      </div>
+    </div>
+
+    <!-- Chart Container -->
+    <div class="chart-section">
+      <h4>Interactive Chart (Scroll to Zoom, Drag to Pan)</h4>
+      <div #chartContainer class="chart-container"></div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-section">
+      <h4>Historical Data</h4>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th (click)="sortBy('trade_date')" class="sortable">
+                Date
+                <span *ngIf="sortColumn === 'trade_date'">
+                  {{ sortAscending ? "↑" : "↓" }}
+                </span>
+              </th>
+              <th (click)="sortBy('open_price')" class="sortable">
+                Open
+                <span *ngIf="sortColumn === 'open_price'">
+                  {{ sortAscending ? "↑" : "↓" }}
+                </span>
+              </th>
+              <th (click)="sortBy('high_price')" class="sortable">
+                High
+                <span *ngIf="sortColumn === 'high_price'">
+                  {{ sortAscending ? "↑" : "↓" }}
+                </span>
+              </th>
+              <th (click)="sortBy('low_price')" class="sortable">
+                Low
+                <span *ngIf="sortColumn === 'low_price'">
+                  {{ sortAscending ? "↑" : "↓" }}
+                </span>
+              </th>
+              <th (click)="sortBy('close_price')" class="sortable">
+                Close
+                <span *ngIf="sortColumn === 'close_price'">
+                  {{ sortAscending ? "↑" : "↓" }}
+                </span>
+              </th>
+              <th (click)="sortBy('volume')" class="sortable">
+                Volume
+                <span *ngIf="sortColumn === 'volume'">
+                  {{ sortAscending ? "↑" : "↓" }}
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of displayedData">
+              <td>{{ formatDate(item.trade_date) }}</td>
+              <td class="price">₹{{ item.open_price | number: "1.2-2" }}</td>
+              <td class="price">₹{{ item.high_price | number: "1.2-2" }}</td>
+              <td class="price">₹{{ item.low_price | number: "1.2-2" }}</td>
+              <td
+                class="price"
+                [ngClass]="getPriceClass(item.close_price, item.open_price)"
+              >
+                ₹{{ item.close_price | number: "1.2-2" }}
+              </td>
+              <td class="volume">{{ item.volume | number }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoading && !selectedSymbol" class="info">
+    <p>Select a stock symbol above to view its historical data and chart.</p>
+  </div>
+</div>

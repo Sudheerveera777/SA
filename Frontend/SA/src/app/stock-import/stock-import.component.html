@@ -1,0 +1,87 @@
+<div class="container">
+  <h2>Stock Import</h2>
+
+  <!-- Step 1: Generate URL -->
+  <div class="section">
+    <h3>Step 1: Generate Yahoo Finance URL</h3>
+
+    <div class="form-group">
+      <label>Stock Symbol *</label>
+      <input type="text" [(ngModel)]="symbol" placeholder="e.g., RELIANCE.NS" />
+    </div>
+
+    <div class="date-group">
+      <div class="form-group">
+        <label>Start Date (Optional)</label>
+        <input type="date" [(ngModel)]="startDate" />
+      </div>
+
+      <div class="form-group">
+        <label>End Date (Optional)</label>
+        <input type="date" [(ngModel)]="endDate" />
+      </div>
+    </div>
+
+    <button (click)="generateYahooUrl()" class="btn-primary">
+      Generate Yahoo URL
+    </button>
+
+    <br /><br />
+
+    <!-- Display Generated URL -->
+    <div *ngIf="showUrlGenerated" class="url-box">
+      <h4>Generated URL:</h4>
+      <div class="url-display">
+        <code>{{ generatedUrl }}</code>
+        <button (click)="copyUrlToClipboard()" class="btn-copy">
+          Copy URL
+        </button>
+      </div>
+      <p class="info-text">
+        <strong>Next Steps:</strong><br />
+        1. Open the generated URL in your browser<br />
+        2. Copy the entire JSON response<br />
+        3. Paste it in the textarea below<br />
+        4. Click Import
+      </p>
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- Step 2: Import JSON -->
+  <div class="section">
+    <h3>Step 2: Import JSON Data</h3>
+
+    <div class="form-group">
+      <label>Yahoo Response JSON</label>
+
+      <textarea
+        rows="25"
+        cols="120"
+        [(ngModel)]="jsonText"
+        placeholder="Paste full Yahoo Finance JSON response here"
+      >
+      </textarea>
+    </div>
+
+    <br />
+
+    <button (click)="importStock()" [disabled]="isLoading" class="btn-primary">
+      {{ isLoading ? "Importing..." : "Import" }}
+    </button>
+  </div>
+
+  <br /><br />
+
+  <!-- Results -->
+  <div *ngIf="result" class="result">
+    <h3>✓ Import Successful</h3>
+    <pre>{{ getResultJson() }}</pre>
+  </div>
+
+  <div *ngIf="error" class="error">
+    <h3>✗ Error</h3>
+    <pre>{{ error }}</pre>
+  </div>
+</div>
